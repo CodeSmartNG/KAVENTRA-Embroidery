@@ -1,0 +1,72 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --primary: #6366f1;
+  --danger: #f87171;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+header h1 { font-size: 1.4rem; margin: 0; }
+
+.userbar { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; color: var(--muted); }
+
+main { margin-top: 2rem; }
+
+.auth-card, .welcome {
+  background: var(--card);
+  padding: 2rem;
+  border-radius: 12px;
+  max-width: 420px;
+  margin: 2rem auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.welcome { max-width: 640px; }
+.welcome ul { line-height: 2; }
+
+h2 { margin-top: 0; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+form { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+
+input, select, button {
+  padding: 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+button {
+  background: var(--primary);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+
+button.link {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 1rem;
+  width: 100%;
+}
+button.link:hover { color: var(--text); }
+
+.error { color: var(--danger); font-size: 0.9rem; margin: 0; }
+.center { display: grid; place-items: center; min-height: 100vh; }
