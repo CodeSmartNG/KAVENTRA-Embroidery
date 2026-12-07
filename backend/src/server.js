@@ -8,7 +8,7 @@ import authRoutes from './routes/auth.routes.js';
 const app = express();
 
 // 👈 Changed to simple cors() to guarantee Vercel can connect
-app.use(cors()); 
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true })); 
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
 
