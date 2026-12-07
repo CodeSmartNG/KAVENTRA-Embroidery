@@ -8,12 +8,32 @@ export default function App() {
 
   useEffect(() => {
     const token = localStorage.getItem('kaventra_token');
-    if (!token) return setBooting(false);
+    if (!token) {
+      setBooting(false);
+      return;
+    }
+
+    // Create a timeout to stop waiting after 10 seconds (Render cold-start protection)
+    const timeoutId = setTimeout(() => {
+      console.warn('Auth check timed out. Clearing token.');
+      localStorage.removeItem('kaventra_token');
+      setBooting(false);
+    }, 10000);
+
     authApi
       .me(token)
-      .then((d) => setUser(d.user))
-      .catch(() => localStorage.removeItem('kaventra_token'))
-      .finally(() => setBooting(false));
+      .then((d) => {
+        setUser(d.user);
+        clearTimeout(timeoutId);
+      })
+      .catch(() => {
+        localStorage.removeItem('kaventra_token');
+        clearTimeout(timeoutId);
+      })
+      .finally(() => {
+        // Only stop booting if the timeout hasn't already fired
+        if (booting) setBooting(false); 
+      });
   }, []);
 
   const logout = () => {
