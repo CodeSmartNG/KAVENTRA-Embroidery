@@ -1,4 +1,4 @@
-import 'dotenv/config'; // 👈 Runs dotenv IMMEDIATELY
+vnnnftvleimport 'dotenv/config'; // 👈 Runs dotenv IMMEDIATELY
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
