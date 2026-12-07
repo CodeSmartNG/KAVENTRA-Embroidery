@@ -1,15 +1,14 @@
+import 'dotenv/config'; // 👈 Runs dotenv IMMEDIATELY
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 
-dotenv.config();
-
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
+// 👈 Changed to simple cors() to guarantee Vercel can connect
+app.use(cors()); 
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
 
