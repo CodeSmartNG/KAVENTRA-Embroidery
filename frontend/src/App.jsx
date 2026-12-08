@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
 import SellerDashboard from './components/SellerDashboard';
 import AdminDashboard from './components/AdminDashboard';
-import Marketplace from './components/Marketplace'; // <-- Added Import
+import Marketplace from './components/Marketplace';
 import { authApi } from './services/api';
 
 export default function App() {
@@ -91,11 +91,11 @@ export default function App() {
             </div>
             <hr style={{ borderColor: '#334155', margin: '2rem 0' }} />
             <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Or browse our latest designs</h2>
-            <Marketplace />
+            <Marketplace user={user} /> {/* <-- Added user prop */}
           </div>
         ) : currentView === 'marketplace' ? (
           // Show Marketplace for logged-in users
-          <Marketplace />
+          <Marketplace user={user} /> {/* <-- Added user prop */}
         ) : user.role === 'admin' ? (
           // Show Admin Dashboard
           <AdminDashboard token={localStorage.getItem('kaventra_token')} />
@@ -104,7 +104,7 @@ export default function App() {
           <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
         ) : (
           // Fallback for customers
-          <Marketplace />
+          <Marketplace user={user} /> {/* <-- Added user prop */}
         )}
       </main>
     </div>
