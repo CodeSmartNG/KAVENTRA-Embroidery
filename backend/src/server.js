@@ -4,18 +4,14 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
-
 import productRoutes from './routes/product.routes.js';
-
-
 
 const app = express();
 
-// 👈 Changed to simple cors() to guarantee Vercel can connect
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true })); 
+// Changed to simple cors() to bypass Vercel URL mismatches
+app.use(cors()); 
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
-
 
 // Health check
 app.get('/api/health', (req, res) =>
