@@ -7,6 +7,8 @@ import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import paymentRoutes from './routes/payment.routes.js'; // <-- Added
+import sellerRoutes from './routes/seller.routes.js'; // Add this
+
 
 const app = express();
 
@@ -30,7 +32,8 @@ app.get('/api/health', (req, res) =>
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/payments', paymentRoutes); // <-- Added
+app.use('/api/payments', paymentRoutes); 
+app.use('/api/sellers', sellerRoutes); 
 
 // 404
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
