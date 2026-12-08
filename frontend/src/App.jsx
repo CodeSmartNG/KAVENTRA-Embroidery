@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
 import SellerDashboard from './components/SellerDashboard';
 import AdminDashboard from './components/AdminDashboard';
+import BuyerDashboard from './components/BuyerDashboard'; // <-- Added Import
 import Marketplace from './components/Marketplace';
 import { authApi } from './services/api';
 
@@ -69,6 +70,14 @@ export default function App() {
           >
             🛒 Marketplace
           </button>
+
+          {/* Added My Downloads Tab */}
+          <button 
+            onClick={() => setCurrentView('downloads')}
+            style={{ background: currentView === 'downloads' ? 'var(--primary)' : 'transparent', border: 'none' }}
+          >
+            ⬇️ My Downloads
+          </button>
           
           {(user.role === 'seller' || user.role === 'admin') && (
             <button 
@@ -93,9 +102,11 @@ export default function App() {
           </div>
         ) : currentView === 'marketplace' ? (
           <Marketplace user={user} />
-        ) : user.role === 'admin' ? (
+        ) : currentView === 'downloads' ? (
+          <BuyerDashboard token={localStorage.getItem('kaventra_token')} />
+        ) : currentView === 'dashboard' && user.role === 'admin' ? (
           <AdminDashboard token={localStorage.getItem('kaventra_token')} />
-        ) : user.role === 'seller' ? (
+        ) : currentView === 'dashboard' && user.role === 'seller' ? (
           <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
         ) : (
           <Marketplace user={user} />
