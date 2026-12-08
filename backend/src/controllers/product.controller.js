@@ -1,40 +1,45 @@
 import Product from '../models/Product.js';
 import cloudinary from '../config/cloudinary.js';
-import fs from 'fs';
+
+// Helper function to stream memory buffer to Cloudinary
+const uploadToCloudinary = (fileBuffer, options) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
+      if (error) {
+        console.error("Cloudinary stream error:", error);
+        reject(error);
+      } else {
+        resolve(result);
+      }
+    });
+    stream.end(fileBuffer); 
+  });
+};
 
 export const createProduct = async (req, res, next) => {
   try {
     const { title, description, price, category, formats } = req.body;
 
     if (!req.files || !req.files.previewImage || !req.files.embroideryFile) {
-      return res.status(400).json({ message: 'Both a preview image and an embroidery file are required' });
+      return res.status(400).json({ message: 'Both files are required' });
     }
 
     const previewFile = req.files.previewImage[0];
     const embroideryFile = req.files.embroideryFile[0];
 
     // 1. Upload preview image to Cloudinary (Public)
-    const previewResult = await cloudinary.uploader.upload(previewFile.path, {
+    const previewResult = await uploadToCloudinary(previewFile.buffer, {
       folder: 'kaventra_previews',
     });
 
     // 2. Upload embroidery file to Cloudinary (Private/Authenticated)
-    // We use resource_type: 'raw' so it accepts non-image files like DST/PES
-    const fileResult = await cloudinary.uploader.upload(embroideryFile.path, {
+    const fileResult = await uploadToCloudinary(embroideryFile.buffer, {
       folder: 'kaventra_files',
       resource_type: 'raw', 
-      access_mode: 'authenticated', // Keeps the file private! (Secure download link needed)
+      access_mode: 'authenticated', 
     });
 
-    // 3. Safely try to delete the local temp files (Wrap in try/catch just in case)
-    try {
-      if (fs.existsSync(previewFile.path)) fs.unlinkSync(previewFile.path);
-      if (fs.existsSync(embroideryFile.path)) fs.unlinkSync(embroideryFile.path);
-    } catch (cleanupError) {
-      console.warn('Could not delete temp files:', cleanupError.message);
-    }
-
-    // 4. Create the product in MongoDB
+    // 3. Create the product in MongoDB
     const product = await Product.create({
       seller: req.user._id,
       title,
@@ -42,11 +47,11 @@ export const createProduct = async (req, res, next) => {
       price: Number(price),
       category,
       formats: JSON.parse(formats), 
-      previewImage: previewResult.secure_url, // Cloudinary HTTPS URL
+      previewImage: previewResult.secure_url,
       privateFile: {
         originalName: embroideryFile.originalname,
-        fileName: embroideryFile.filename,
-        filePath: fileResult.secure_url, // Store the Cloudinary Secure URL
+        fileName: embroideryFile.originalname,
+        filePath: fileResult.secure_url, 
         fileSize: embroideryFile.size,
       },
     });
@@ -54,7 +59,7 @@ export const createProduct = async (req, res, next) => {
     res.status(201).json(product);
   } catch (error) {
     console.error('Product creation error:', error);
-    next(error);
+    res.status(500).json({ message: error.message || 'Upload failed' });
   }
 };
 
