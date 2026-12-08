@@ -1,18 +1,17 @@
 import { useState, useEffect } from 'react';
-import ProductModal from './ProductModal'; // <-- Added import
+import ProductModal from './ProductModal';
 
-export default function Marketplace() {
+export default function Marketplace({ user }) { // <-- Accept user prop
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [selectedProduct, setSelectedProduct] = useState(null); // <-- Added state for modal
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const categories = ['All', 'Floral', 'Names', 'Logos', 'Monograms', 'Animals'];
 
   useEffect(() => {
     setLoading(true);
-    // Fetch from the public endpoint we created
     fetch(`${import.meta.env.VITE_API_URL}/products?category=${category}&search=${search}`)
       .then((res) => res.json())
       .then((data) => {
@@ -87,7 +86,6 @@ export default function Marketplace() {
                   <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#6366f1' }}>
                     ₦{product.price.toLocaleString()}
                   </span>
-                  {/* Add onClick to open the modal */}
                   <button 
                     onClick={() => setSelectedProduct(product)}
                     style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
@@ -106,9 +104,7 @@ export default function Marketplace() {
         <ProductModal 
           product={selectedProduct} 
           onClose={() => setSelectedProduct(null)} 
-          onBuy={(product) => {
-            alert(`Checkout for "${product.title}" will be built in Phase 4!`);
-          }}
+          user={user} // <-- Pass user to modal
         />
       )}
     </div>
