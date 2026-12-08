@@ -71,3 +71,28 @@ export const getMyProducts = async (req, res, next) => {
     next(error);
   }
 };
+
+// GET /api/products (Public)
+export const getAllProducts = async (req, res, next) => {
+  try {
+    const { category, search } = req.query;
+    
+    // Build query
+    let query = { status: 'active' };
+    if (category && category !== 'All') {
+      query.category = category;
+    }
+    if (search) {
+      query.title = { $regex: search, $options: 'i' }; // Case-insensitive search
+    }
+
+    // Fetch products and populate seller info (name and storeName)
+    const products = await Product.find(query)
+      .populate('seller', 'name storeName')
+      .sort('-createdAt');
+
+    res.json(products);
+  } catch (error) {
+    next(error);
+  }
+};
