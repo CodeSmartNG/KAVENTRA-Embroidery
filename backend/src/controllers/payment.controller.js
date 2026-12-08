@@ -132,3 +132,42 @@ export const downloadFile = async (req, res, next) => {
     next(error);
   }
 };
+
+// 5. Verify Payment manually (Fallback if webhook fails)
+export const verifyPayment = async (req, res, next) => {
+  try {
+    const { reference } = req.params;
+
+    // Check Paystack directly to see if this reference was successful
+    const response = await fetch(`https://api.paystack.co/transaction/verify/${reference}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (data.status && data.data.status === 'success') {
+      // Find the order
+      const order = await Order.findOne({ paystackReference: reference });
+
+      if (order && order.status === 'pending') {
+        // Mark as paid
+        order.status = 'paid';
+        await order.save();
+
+        // Add earnings to seller
+        const seller = await User.findById(order.seller);
+        if (seller) {
+          seller.earningsBalance += order.sellerEarnings;
+          await seller.save();
+        }
+      }
+      res.json({ message: 'Payment verified successfully' });
+    } else {
+      res.status(400).json({ message: 'Payment not successful' });
+    }
+  } catch (error) {
+    next(error);
+  }
+};
