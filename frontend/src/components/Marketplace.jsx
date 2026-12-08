@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
+import ProductModal from './ProductModal'; // <-- Added import
 
 export default function Marketplace() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [selectedProduct, setSelectedProduct] = useState(null); // <-- Added state for modal
 
   const categories = ['All', 'Floral', 'Names', 'Logos', 'Monograms', 'Animals'];
 
   useEffect(() => {
     setLoading(true);
-    // Fetch from the public endpoint we just created
+    // Fetch from the public endpoint we created
     fetch(`${import.meta.env.VITE_API_URL}/products?category=${category}&search=${search}`)
       .then((res) => res.json())
       .then((data) => {
@@ -85,7 +87,11 @@ export default function Marketplace() {
                   <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#6366f1' }}>
                     ₦{product.price.toLocaleString()}
                   </span>
-                  <button style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                  {/* Add onClick to open the modal */}
+                  <button 
+                    onClick={() => setSelectedProduct(product)}
+                    style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+                  >
                     View Design
                   </button>
                 </div>
@@ -93,6 +99,17 @@ export default function Marketplace() {
             </div>
           ))}
         </div>
+      )}
+
+      {/* Product Details Modal */}
+      {selectedProduct && (
+        <ProductModal 
+          product={selectedProduct} 
+          onClose={() => setSelectedProduct(null)} 
+          onBuy={(product) => {
+            alert(`Checkout for "${product.title}" will be built in Phase 4!`);
+          }}
+        />
       )}
     </div>
   );
