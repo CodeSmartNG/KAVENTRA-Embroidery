@@ -37,9 +37,27 @@ export default function AdminDashboard({ token }) {
         },
         body: JSON.stringify({ status: newStatus }),
       });
-      fetchData(); // Refresh list
+      fetchData();
     } catch (err) {
       alert('Failed to update status');
+    }
+  };
+
+  const handlePay = async (userId, storeName) => {
+    if (!window.confirm(`Are you sure you have transferred the funds to ${storeName}? This will reset their balance to 0.`)) return;
+    
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/admin/users/${userId}/pay`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      
+      alert(data.message);
+      fetchData();
+    } catch (err) {
+      alert(err.message);
     }
   };
 
@@ -49,7 +67,6 @@ export default function AdminDashboard({ token }) {
     <div style={{ marginTop: '2rem' }}>
       <h2>Admin Dashboard</h2>
       
-      {/* Stats Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
         <div style={{ background: '#1e293b', padding: '1rem', borderRadius: '8px', textAlign: 'center' }}>
           <h3 style={{ margin: 0, color: '#6366f1' }}>{stats?.totalUsers}</h3>
@@ -72,6 +89,9 @@ export default function AdminDashboard({ token }) {
             <div>
               <h4 style={{ margin: 0 }}>{user.name} <span className="muted">({user.storeName})</span></h4>
               <p className="muted" style={{ margin: '0.2rem 0', fontSize: '0.8rem' }}>{user.email}</p>
+              <p style={{ margin: '0.5rem 0', fontSize: '0.9rem', color: '#22c55e', fontWeight: 'bold' }}>
+                Balance: ₦{(user.earningsBalance || 0).toLocaleString()}
+              </p>
               <span style={{ 
                 fontSize: '0.7rem', 
                 padding: '0.2rem 0.5rem', 
@@ -82,7 +102,7 @@ export default function AdminDashboard({ token }) {
               </span>
             </div>
             
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {user.sellerStatus !== 'approved' && (
                 <button 
                   onClick={() => handleStatusChange(user._id, 'approved')}
@@ -97,6 +117,14 @@ export default function AdminDashboard({ token }) {
                   style={{ background: '#ef4444', fontSize: '0.8rem' }}
                 >
                   Reject
+                </button>
+              )}
+              {user.earningsBalance > 0 && (
+                <button 
+                  onClick={() => handlePay(user._id, user.storeName)}
+                  style={{ background: '#6366f1', fontSize: '0.8rem' }}
+                >
+                  Pay Out ₦{user.earningsBalance.toLocaleString()}
                 </button>
               )}
             </div>
