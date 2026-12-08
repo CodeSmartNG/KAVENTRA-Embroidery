@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
-import SellerDashboard from './components/SellerDashboard'; // <-- Added this import
+import SellerDashboard from './components/SellerDashboard';
+import AdminDashboard from './components/AdminDashboard'; // <-- Added this import
 import { authApi } from './services/api';
 
 export default function App() {
@@ -62,8 +63,11 @@ export default function App() {
       <main>
         {!user ? (
           <Auth onAuth={setUser} />
-        ) : user.role === 'seller' || user.role === 'admin' ? (
-          // Show Dashboard for Sellers and Admins
+        ) : user.role === 'admin' ? (
+          // Show Admin Dashboard
+          <AdminDashboard token={localStorage.getItem('kaventra_token')} />
+        ) : user.role === 'seller' ? (
+          // Show Seller Dashboard
           <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
         ) : (
           // Show Welcome screen for regular customers
