@@ -111,3 +111,24 @@ export const getMyOrders = async (req, res, next) => {
     next(error);
   }
 };
+
+// 4. Secure File Download
+export const downloadFile = async (req, res, next) => {
+  try {
+    const order = await Order.findOne({ 
+      _id: req.params.orderId, 
+      buyer: req.user._id, 
+      status: 'paid' 
+    }).populate('product');
+
+    if (!order || !order.product) {
+      return res.status(403).json({ message: 'You do not have permission to download this file or it was not paid for.' });
+    }
+
+    // Return the Cloudinary authenticated URL
+    // (Note: For extra security in production, you can generate a time-limited Signed URL here)
+    res.json({ downloadUrl: order.product.privateFile.filePath });
+  } catch (error) {
+    next(error);
+  }
+};
