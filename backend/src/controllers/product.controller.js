@@ -96,3 +96,15 @@ export const getAllProducts = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getSellerStats = async (req, res, next) => {
+  try {
+    // req.user comes from the protect middleware
+    res.json({
+      earningsBalance: req.user.earningsBalance,
+      storeName: req.user.storeName
+    });
+  } catch (error) {
+    next(error);
+  }
+};
