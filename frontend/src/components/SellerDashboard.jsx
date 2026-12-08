@@ -3,7 +3,8 @@ import { authApi } from '../services/api';
 
 export default function SellerDashboard({ user, token }) {
   const [products, setProducts] = useState([]);
-  const [earnings, setEarnings] = useState(0); // <-- Added earnings state
+  const [earnings, setEarnings] = useState(0);
+  const [pendingPayout, setPendingPayout] = useState(0); // <-- Added
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     title: '', description: '', price: '', category: 'Floral',
@@ -12,6 +13,10 @@ export default function SellerDashboard({ user, token }) {
   const [embroideryFile, setEmbroideryFile] = useState(null);
   const [selectedFormats, setSelectedFormats] = useState([]);
   const [message, setMessage] = useState('');
+
+  // Withdrawal State
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false); // <-- Added
+  const [bankForm, setBankForm] = useState({ bankName: '', accountNumber: '', accountName: '' }); // <-- Added
 
   const formatsList = ['DST', 'PES', 'JEF', 'EXP', 'VP3', 'XXX', 'HUS', 'SEW'];
 
@@ -27,13 +32,14 @@ export default function SellerDashboard({ user, token }) {
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
 
-    // Fetch earnings
+    // Fetch earnings and pending payout
     fetch(`${import.meta.env.VITE_API_URL}/products/seller-stats`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.earningsBalance !== undefined) setEarnings(data.earningsBalance);
+        if (data.pendingPayout !== undefined) setPendingPayout(data.pendingPayout);
       })
       .catch((err) => console.error(err));
   }, [token]);
@@ -86,17 +92,53 @@ export default function SellerDashboard({ user, token }) {
     }
   };
 
+  const handleWithdrawRequest = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/sellers/request-withdrawal`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(bankForm)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      
+      alert(data.message);
+      setShowWithdrawModal(false);
+      setPendingPayout(data.pendingPayout);
+      setEarnings(0); 
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   return (
     <div className="dashboard" style={{ marginTop: '2rem' }}>
       <h2>Seller Dashboard</h2>
       <p className="muted">Upload new embroidery designs and manage your catalogue.</p>
 
-      {/* Added Earnings Card */}
+      {/* Earnings & Withdrawal Card */}
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
         <div style={{ background: '#1e293b', padding: '1.5rem', borderRadius: '12px', flex: 1, minWidth: '200px', border: '1px solid #334155' }}>
-          <p className="muted" style={{ margin: '0 0 0.5rem 0' }}>Total Earnings (85%)</p>
+          <p className="muted" style={{ margin: '0 0 0.5rem 0' }}>Available Balance</p>
           <h2 style={{ margin: 0, color: '#22c55e' }}>₦{earnings.toLocaleString()}</h2>
-          <p className="muted" style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem' }}>Available for payout</p>
+          
+          {pendingPayout > 0 && (
+            <p className="muted" style={{ margin: '0.5rem 0', fontSize: '0.8rem', color: '#f59e0b' }}>
+              Pending Payout: ₦{pendingPayout.toLocaleString()}
+            </p>
+          )}
+
+          <button 
+            onClick={() => setShowWithdrawModal(true)}
+            disabled={earnings <= 0}
+            style={{ marginTop: '1rem', width: '100%', background: earnings > 0 ? '#6366f1' : '#475569' }}
+          >
+            Request Withdrawal
+          </button>
         </div>
       </div>
 
@@ -181,6 +223,25 @@ export default function SellerDashboard({ user, token }) {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Withdrawal Modal */}
+      {showWithdrawModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: '1rem' }}>
+          <div style={{ background: '#1e293b', padding: '2rem', borderRadius: '12px', width: '100%', maxWidth: '400px' }}>
+            <h3>Withdraw ₦{earnings.toLocaleString()}</h3>
+            <p className="muted" style={{ fontSize: '0.9rem' }}>Enter your Nigerian bank details to receive payment.</p>
+            <form onSubmit={handleWithdrawRequest} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <input placeholder="Bank Name (e.g. GTBank)" required onChange={(e) => setBankForm({...bankForm, bankName: e.target.value})} />
+              <input placeholder="Account Number" required onChange={(e) => setBankForm({...bankForm, accountNumber: e.target.value})} />
+              <input placeholder="Account Name" required onChange={(e) => setBankForm({...bankForm, accountName: e.target.value})} />
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button type="button" onClick={() => setShowWithdrawModal(false)} style={{ background: '#475569', flex: 1 }}>Cancel</button>
+                <button type="submit" style={{ background: '#22c55e', flex: 1 }}>Submit Request</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
