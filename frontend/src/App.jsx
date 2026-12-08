@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
 import SellerDashboard from './components/SellerDashboard';
-import AdminDashboard from './components/AdminDashboard'; // <-- Added this import
+import AdminDashboard from './components/AdminDashboard';
+import Marketplace from './components/Marketplace'; // <-- Added Import
 import { authApi } from './services/api';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
+  const [currentView, setCurrentView] = useState('marketplace'); // 'marketplace' or 'dashboard'
 
   useEffect(() => {
     const token = localStorage.getItem('kaventra_token');
@@ -15,7 +17,6 @@ export default function App() {
       return;
     }
 
-    // Create a timeout to stop waiting after 10 seconds (Render cold-start protection)
     const timeoutId = setTimeout(() => {
       console.warn('Auth check timed out. Clearing token.');
       localStorage.removeItem('kaventra_token');
@@ -33,7 +34,6 @@ export default function App() {
         clearTimeout(timeoutId);
       })
       .finally(() => {
-        // Only stop booting if the timeout hasn't already fired
         if (booting) setBooting(false); 
       });
   }, []);
@@ -41,6 +41,7 @@ export default function App() {
   const logout = () => {
     localStorage.removeItem('kaventra_token');
     setUser(null);
+    setCurrentView('marketplace');
   };
 
   if (booting) return <div className="center">Loading…</div>;
@@ -60,9 +61,41 @@ export default function App() {
         )}
       </header>
 
+      {/* Navigation Tabs (Only show if logged in) */}
+      {user && (
+        <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', borderBottom: '1px solid #334155', paddingBottom: '1rem' }}>
+          <button 
+            onClick={() => setCurrentView('marketplace')}
+            style={{ background: currentView === 'marketplace' ? 'var(--primary)' : 'transparent', border: 'none' }}
+          >
+            🛒 Marketplace
+          </button>
+          
+          {(user.role === 'seller' || user.role === 'admin') && (
+            <button 
+              onClick={() => setCurrentView('dashboard')}
+              style={{ background: currentView === 'dashboard' ? 'var(--primary)' : 'transparent', border: 'none' }}
+            >
+              📊 {user.role === 'admin' ? 'Admin Dashboard' : 'Seller Dashboard'}
+            </button>
+          )}
+        </div>
+      )}
+
       <main>
         {!user ? (
-          <Auth onAuth={setUser} />
+          // If not logged in, show Auth form AND the public marketplace below it
+          <div>
+            <div style={{ marginBottom: '3rem' }}>
+              <Auth onAuth={(u) => { setUser(u); setCurrentView('marketplace'); }} />
+            </div>
+            <hr style={{ borderColor: '#334155', margin: '2rem 0' }} />
+            <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Or browse our latest designs</h2>
+            <Marketplace />
+          </div>
+        ) : currentView === 'marketplace' ? (
+          // Show Marketplace for logged-in users
+          <Marketplace />
         ) : user.role === 'admin' ? (
           // Show Admin Dashboard
           <AdminDashboard token={localStorage.getItem('kaventra_token')} />
@@ -70,16 +103,8 @@ export default function App() {
           // Show Seller Dashboard
           <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
         ) : (
-          // Show Welcome screen for regular customers
-          <section className="welcome">
-            <h2>Welcome, {user.name} 👋</h2>
-            <p>You are logged in as a customer. Marketplace browsing is coming in Phase 3!</p>
-            <ul>
-              <li>📦 Roles: customer / seller / admin</li>
-              <li>🔐 JWT session · 7-day expiry</li>
-              <li>💾 MongoDB user store</li>
-            </ul>
-          </section>
+          // Fallback for customers
+          <Marketplace />
         )}
       </main>
     </div>
