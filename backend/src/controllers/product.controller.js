@@ -99,9 +99,9 @@ export const getAllProducts = async (req, res, next) => {
 
 export const getSellerStats = async (req, res, next) => {
   try {
-    // req.user comes from the protect middleware
     res.json({
       earningsBalance: req.user.earningsBalance,
+      pendingPayout: req.user.pendingPayout || 0,
       storeName: req.user.storeName
     });
   } catch (error) {
