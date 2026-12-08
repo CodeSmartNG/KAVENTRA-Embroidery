@@ -13,7 +13,7 @@ import sellerRoutes from './routes/seller.routes.js'; // Add this
 const app = express();
 
 // Changed to simple cors() to bypass Vercel URL mismatches
-app.use(cors()); 
+ app.use(cors({ origin: 'https://kaventra-embroidery-theta.vercel.app' }));
 app.use(morgan('dev'));
 
 // ⚠️ CRITICAL: Use raw body parsing ONLY for the Paystack webhook route
