@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
+import SellerDashboard from './components/SellerDashboard'; // <-- Added this import
 import { authApi } from './services/api';
 
 export default function App() {
@@ -59,19 +60,22 @@ export default function App() {
       </header>
 
       <main>
-        {user ? (
+        {!user ? (
+          <Auth onAuth={setUser} />
+        ) : user.role === 'seller' || user.role === 'admin' ? (
+          // Show Dashboard for Sellers and Admins
+          <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
+        ) : (
+          // Show Welcome screen for regular customers
           <section className="welcome">
             <h2>Welcome, {user.name} 👋</h2>
-            <p>Phase 1 complete: authentication works. Next up — seller dashboard & product uploads.</p>
+            <p>You are logged in as a customer. Marketplace browsing is coming in Phase 3!</p>
             <ul>
               <li>📦 Roles: customer / seller / admin</li>
               <li>🔐 JWT session · 7-day expiry</li>
               <li>💾 MongoDB user store</li>
-              <li>💰 Seller balance field ready for 85% earnings</li>
             </ul>
           </section>
-        ) : (
-          <Auth onAuth={setUser} />
         )}
       </main>
     </div>
