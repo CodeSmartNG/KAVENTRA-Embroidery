@@ -1,8 +1,7 @@
 import multer from 'multer';
 
-// We use simple disk storage. Multer will put it in the OS temp folder.
-// The controller will upload it to Cloudinary and then delete it immediately.
-const storage = multer.diskStorage({});
+// Use memory storage to prevent Render disk crashes
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   if (file.fieldname === 'previewImage') {
