@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Auth from './components/Auth';
 import SellerDashboard from './components/SellerDashboard';
 import AdminDashboard from './components/AdminDashboard';
-import BuyerDashboard from './components/BuyerDashboard'; // <-- Added Import
+import BuyerDashboard from './components/BuyerDashboard';
 import Marketplace from './components/Marketplace';
 import { authApi } from './services/api';
 
@@ -11,6 +11,7 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [currentView, setCurrentView] = useState('marketplace');
 
+  // 1. Check for existing login session
   useEffect(() => {
     const token = localStorage.getItem('kaventra_token');
     if (!token) {
@@ -37,6 +38,32 @@ export default function App() {
       .finally(() => {
         if (booting) setBooting(false); 
       });
+  }, []);
+
+  // 2. Verify Payment on Paystack Redirect
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const reference = urlParams.get('reference');
+    const paymentStatus = urlParams.get('payment');
+
+    if (paymentStatus === 'success' && reference) {
+      const token = localStorage.getItem('kaventra_token');
+      
+      // Tell backend to verify this reference
+      fetch(`${import.meta.env.VITE_API_URL}/payments/verify/${reference}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.message === 'Payment verified successfully') {
+          // Remove the URL parameters so it looks clean
+          window.history.replaceState({}, document.title, window.location.pathname);
+          // Take user straight to downloads
+          setCurrentView('downloads'); 
+        }
+      })
+      .catch(err => console.error("Verification failed:", err));
+    }
   }, []);
 
   const logout = () => {
@@ -71,7 +98,6 @@ export default function App() {
             🛒 Marketplace
           </button>
 
-          {/* Added My Downloads Tab */}
           <button 
             onClick={() => setCurrentView('downloads')}
             style={{ background: currentView === 'downloads' ? 'var(--primary)' : 'transparent', border: 'none' }}
