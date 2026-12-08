@@ -1,5 +1,37 @@
-export default function ProductModal({ product, onClose, onBuy }) {
+import { useState } from 'react';
+
+export default function ProductModal({ product, onClose, user }) {
+  const [loading, setLoading] = useState(false);
+
   if (!product) return null;
+
+  const handleBuy = async () => {
+    if (!user) {
+      alert("Please log in or register to buy this design.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/payments/initialize`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('kaventra_token')}`,
+        },
+        body: JSON.stringify({ productId: product._id }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Checkout failed');
+
+      // Redirect to Paystack Checkout page
+      window.location.href = data.authorization_url;
+    } catch (err) {
+      alert(err.message);
+      setLoading(false);
+    }
+  };
 
   return (
     <div style={{
@@ -49,10 +81,16 @@ export default function ProductModal({ product, onClose, onBuy }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #334155', paddingTop: '1.5rem' }}>
             <h2 style={{ margin: 0, color: '#6366f1' }}>₦{product.price.toLocaleString()}</h2>
             <button 
-              onClick={() => onBuy(product)}
-              style={{ padding: '1rem 2rem', fontSize: '1.1rem', background: '#22c55e' }}
+              onClick={handleBuy}
+              disabled={loading}
+              style={{ 
+                padding: '1rem 2rem', 
+                fontSize: '1.1rem', 
+                background: loading ? '#475569' : '#22c55e',
+                cursor: loading ? 'wait' : 'pointer'
+              }}
             >
-              Buy Now
+              {loading ? 'Processing...' : 'Buy Now'}
             </button>
           </div>
         </div>
