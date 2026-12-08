@@ -14,27 +14,39 @@ export const createProduct = async (req, res, next) => {
     const embroideryFile = req.files.embroideryFile[0];
 
     // 1. Upload preview image to Cloudinary (Public)
-    const result = await cloudinary.uploader.upload(previewFile.path, {
+    const previewResult = await cloudinary.uploader.upload(previewFile.path, {
       folder: 'kaventra_previews',
     });
 
-    // Delete the local temp image file after uploading to Cloudinary
-    fs.unlinkSync(previewFile.path);
+    // 2. Upload embroidery file to Cloudinary (Private/Authenticated)
+    // We use resource_type: 'raw' so it accepts non-image files like DST/PES
+    const fileResult = await cloudinary.uploader.upload(embroideryFile.path, {
+      folder: 'kaventra_files',
+      resource_type: 'raw', 
+      access_mode: 'authenticated', // Keeps the file private! (Secure download link needed)
+    });
 
-    // 2. Create the product in MongoDB
-    // We store the local path of the embroidery file. In Phase 5, we will secure this.
+    // 3. Safely try to delete the local temp files (Wrap in try/catch just in case)
+    try {
+      if (fs.existsSync(previewFile.path)) fs.unlinkSync(previewFile.path);
+      if (fs.existsSync(embroideryFile.path)) fs.unlinkSync(embroideryFile.path);
+    } catch (cleanupError) {
+      console.warn('Could not delete temp files:', cleanupError.message);
+    }
+
+    // 4. Create the product in MongoDB
     const product = await Product.create({
       seller: req.user._id,
       title,
       description,
       price: Number(price),
       category,
-      formats: JSON.parse(formats), // Assuming formats is sent as a JSON string array from frontend
-      previewImage: result.secure_url, // Cloudinary HTTPS URL
+      formats: JSON.parse(formats), 
+      previewImage: previewResult.secure_url, // Cloudinary HTTPS URL
       privateFile: {
         originalName: embroideryFile.originalname,
         fileName: embroideryFile.filename,
-        filePath: embroideryFile.path, // The local path in private-storage
+        filePath: fileResult.secure_url, // Store the Cloudinary Secure URL
         fileSize: embroideryFile.size,
       },
     });
