@@ -32,6 +32,15 @@ const userSchema = new mongoose.Schema(
     },
     // 85% of sales credited to seller (15% platform commission)
     earningsBalance: { type: Number, default: 0, min: 0 },
+    
+    // --- NEW WITHDRAWAL FIELDS ---
+    pendingPayout: { type: Number, default: 0, min: 0 },
+    bankDetails: {
+      bankName: { type: String, trim: true },
+      accountNumber: { type: String, trim: true },
+      accountName: { type: String, trim: true },
+    },
+    // -----------------------------
   },
   { timestamps: true }
 );
