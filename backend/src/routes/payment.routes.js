@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { initializePayment, handleWebhook, getMyOrders } from '../controllers/payment.controller.js';
+import { initializePayment, handleWebhook, getMyOrders, downloadFile } from '../controllers/payment.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
 
 const router = Router();
@@ -11,5 +11,8 @@ router.post('/webhook', handleWebhook);
 // Protected routes
 router.post('/initialize', protect, initializePayment);
 router.get('/my-orders', protect, getMyOrders);
+
+// Secure download route
+router.get('/download/:orderId', protect, downloadFile);
 
 export default router;
