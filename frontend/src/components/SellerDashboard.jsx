@@ -3,6 +3,7 @@ import { authApi } from '../services/api';
 
 export default function SellerDashboard({ user, token }) {
   const [products, setProducts] = useState([]);
+  const [earnings, setEarnings] = useState(0); // <-- Added earnings state
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     title: '', description: '', price: '', category: 'Floral',
@@ -15,7 +16,7 @@ export default function SellerDashboard({ user, token }) {
   const formatsList = ['DST', 'PES', 'JEF', 'EXP', 'VP3', 'XXX', 'HUS', 'SEW'];
 
   useEffect(() => {
-    // Fetch products (We'll need to add this function to our api.js later)
+    // Fetch products
     fetch(`${import.meta.env.VITE_API_URL}/products/my-products`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -25,6 +26,16 @@ export default function SellerDashboard({ user, token }) {
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
+
+    // Fetch earnings
+    fetch(`${import.meta.env.VITE_API_URL}/products/seller-stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.earningsBalance !== undefined) setEarnings(data.earningsBalance);
+      })
+      .catch((err) => console.error(err));
   }, [token]);
 
   const handleFormatToggle = (fmt) => {
@@ -79,6 +90,15 @@ export default function SellerDashboard({ user, token }) {
     <div className="dashboard" style={{ marginTop: '2rem' }}>
       <h2>Seller Dashboard</h2>
       <p className="muted">Upload new embroidery designs and manage your catalogue.</p>
+
+      {/* Added Earnings Card */}
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
+        <div style={{ background: '#1e293b', padding: '1.5rem', borderRadius: '12px', flex: 1, minWidth: '200px', border: '1px solid #334155' }}>
+          <p className="muted" style={{ margin: '0 0 0.5rem 0' }}>Total Earnings (85%)</p>
+          <h2 style={{ margin: 0, color: '#22c55e' }}>₦{earnings.toLocaleString()}</h2>
+          <p className="muted" style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem' }}>Available for payout</p>
+        </div>
+      </div>
 
       {message && <div style={{ padding: '1rem', background: '#334155', borderRadius: '8px', marginBottom: '1rem' }}>{message}</div>}
 
