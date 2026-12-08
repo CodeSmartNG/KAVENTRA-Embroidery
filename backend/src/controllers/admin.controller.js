@@ -19,7 +19,7 @@ export const getUsers = async (req, res, next) => {
 // Update seller status (Approve/Reject)
 export const updateSellerStatus = async (req, res, next) => {
   try {
-    const { status } = req.body; // 'approved' or 'rejected'
+    const { status } = req.body;
     
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ message: 'Invalid status' });
@@ -52,7 +52,7 @@ export const getAdminStats = async (req, res, next) => {
   }
 };
 
-// Pay a seller (Reset their earningsBalance to 0)
+// Pay a seller (Reset their pendingPayout to 0)
 export const paySeller = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
@@ -61,17 +61,16 @@ export const paySeller = async (req, res, next) => {
       return res.status(404).json({ message: 'Seller not found' });
     }
 
-    if (user.earningsBalance <= 0) {
-      return res.status(400).json({ message: 'Seller has no earnings to pay out' });
+    // Check pendingPayout instead of earningsBalance
+    if (!user.pendingPayout || user.pendingPayout <= 0) {
+      return res.status(400).json({ message: 'Seller has no pending withdrawal requests' });
     }
 
-    const amountPaid = user.earningsBalance;
+    const amountPaid = user.pendingPayout;
 
-    // Reset the balance to 0
-    user.earningsBalance = 0;
+    // Reset the pending payout to 0
+    user.pendingPayout = 0;
     await user.save();
-
-    // (Optional but recommended in real life) Save a "Payout" record to the database here
     
     res.json({ message: `Successfully paid out ₦${amountPaid.toLocaleString()} to ${user.storeName}`, amountPaid });
   } catch (error) {
