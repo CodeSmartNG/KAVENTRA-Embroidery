@@ -8,7 +8,7 @@ import { authApi } from './services/api';
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
-  const [currentView, setCurrentView] = useState('marketplace'); // 'marketplace' or 'dashboard'
+  const [currentView, setCurrentView] = useState('marketplace');
 
   useEffect(() => {
     const token = localStorage.getItem('kaventra_token');
@@ -61,7 +61,6 @@ export default function App() {
         )}
       </header>
 
-      {/* Navigation Tabs (Only show if logged in) */}
       {user && (
         <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', borderBottom: '1px solid #334155', paddingBottom: '1rem' }}>
           <button 
@@ -84,27 +83,22 @@ export default function App() {
 
       <main>
         {!user ? (
-          // If not logged in, show Auth form AND the public marketplace below it
           <div>
             <div style={{ marginBottom: '3rem' }}>
               <Auth onAuth={(u) => { setUser(u); setCurrentView('marketplace'); }} />
             </div>
             <hr style={{ borderColor: '#334155', margin: '2rem 0' }} />
             <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>Or browse our latest designs</h2>
-            <Marketplace user={user} /> {/* <-- Added user prop */}
+            <Marketplace user={user} />
           </div>
         ) : currentView === 'marketplace' ? (
-          // Show Marketplace for logged-in users
-          <Marketplace user={user} /> {/* <-- Added user prop */}
+          <Marketplace user={user} />
         ) : user.role === 'admin' ? (
-          // Show Admin Dashboard
           <AdminDashboard token={localStorage.getItem('kaventra_token')} />
         ) : user.role === 'seller' ? (
-          // Show Seller Dashboard
           <SellerDashboard user={user} token={localStorage.getItem('kaventra_token')} />
         ) : (
-          // Fallback for customers
-          <Marketplace user={user} /> {/* <-- Added user prop */}
+          <Marketplace user={user} />
         )}
       </main>
     </div>
