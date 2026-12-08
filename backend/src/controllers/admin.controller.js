@@ -51,3 +51,30 @@ export const getAdminStats = async (req, res, next) => {
     next(error);
   }
 };
+
+// Pay a seller (Reset their earningsBalance to 0)
+export const paySeller = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user || user.role !== 'seller') {
+      return res.status(404).json({ message: 'Seller not found' });
+    }
+
+    if (user.earningsBalance <= 0) {
+      return res.status(400).json({ message: 'Seller has no earnings to pay out' });
+    }
+
+    const amountPaid = user.earningsBalance;
+
+    // Reset the balance to 0
+    user.earningsBalance = 0;
+    await user.save();
+
+    // (Optional but recommended in real life) Save a "Payout" record to the database here
+    
+    res.json({ message: `Successfully paid out ₦${amountPaid.toLocaleString()} to ${user.storeName}`, amountPaid });
+  } catch (error) {
+    next(error);
+  }
+};
